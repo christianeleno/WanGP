@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Frutinovela</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #080d24; }
+    canvas { width: 1280px; height: 720px; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" width="1280" height="720"></canvas>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1280, H = 720;
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    }
+
+    function textFit(text, x, y, maxWidth, lineHeight, font) {
+      ctx.font = font;
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+      for (const word of words) {
+        const test = line ? line + ' ' + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else line = test;
+      }
+      if (line) lines.push(line);
+      lines.forEach((s, i) => ctx.fillText(s, x, y + i * lineHeight));
+    }
+
+    function bubble(text, x, y, w, color='#fff', align='left') {
+      ctx.save();
+      ctx.shadowColor = 'rgba(11,21,55,.18)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
+      roundRect(x, y, w, 106, 24);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#26315b';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#20284e';
+      ctx.textAlign = align;
+      textFit(text, align === 'center' ? x + w/2 : x + 24, y + 43, w - 48, 38, '700 25px Georgia');
+      ctx.restore();
+    }
+
+    function drawSky(top='#78b8ed', bottom='#dff3ff') {
+      const g = ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0, top); g.addColorStop(1,bottom);
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='rgba(255,255,255,.78)';
+      for (let i=0;i<7;i++) {
+        const x=(i*215+70)%W, y=70+(i%3)*42;
+        ctx.beginPath(); ctx.arc(x,y,25,0,Math.PI*2);
+        ctx.arc(x+28,y+8,32,0,Math.PI*2); ctx.arc(x+60,y,24,0,Math.PI*2); ctx.fill();
+      }
+    }
+
+    function drawVillage() {
+      ctx.fillStyle='#7acb71';
+      ctx.fillRect(0,510,W,210);
+      ctx.fillStyle='#f2dfad';
+      ctx.fillRect(0,470,W,70);
+      for (let i=0;i<7;i++) {
+        const x=i*210-25;
+        ctx.fillStyle='#fff4ce';
+        ctx.fillRect(x,390,150,125);
+        ctx.fillStyle=['#ef7a85','#7abdb2','#d4a7d8','#f2b56b'][i%4];
+        ctx.beginPath(); ctx.moveTo(x-15,390); ctx.lineTo(x+75,320); ctx.lineTo(x+180,390); ctx.closePath(); ctx.fill();
+        ctx.fillStyle='#725438';
+        ctx.fillRect(x+58,455,38,60);
+      }
+      ctx.fillStyle='#d9a85e';
+      ctx.fillRect(0,605,W,115);
+      for(let i=0;i<8;i++){
+        ctx.fillStyle='#6fa74d';
+        ctx.beginPath(); ctx.arc(i*180+30,585+(i%2)*18,35,0,Math.PI*2); ctx.fill();
+      }
+    }
+
+    function strawberry(x,y,s=1,focus=false) {
+      ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+      ctx.fillStyle='#e83c50';
+      ctx.beginPath(); ctx.moveTo(-70, -35); ctx.bezierCurveTo(-95,15,-55,85,-5,105);
+      ctx.bezierCurveTo(48,84,92,20,68,-35); ctx.bezierCurveTo(38,-70,-35,-72,-70,-35); ctx.fill();
+      ctx.fillStyle='#ffd04a';
+      for(let i=-45;i<50;i+=22){ctx.fillRect(i,-5,7,12);ctx.fillRect(i+10,32,7,12);ctx.fillRect(i-4,68,7,12);}
+      ctx.fillStyle='#4b9f45';
+      for(let i=-45;i<=45;i+=30){ctx.beginPath();ctx.moveTo(i,-54);ctx.lineTo(i-22,-78);ctx.lineTo(i+2,-64);ctx.lineTo(i+30,-82);ctx.lineTo(i+18,-52);ctx.fill();}
+      ctx.strokeStyle='#2a1d28';ctx.lineWidth=5;
+      ctx.beginPath(); ctx.arc(-24,-10,5,0,Math.PI*2); ctx.arc(24,-10,5,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='#2a1d28';ctx.beginPath();ctx.arc(-24,-10,2,0,Math.PI*2);ctx.arc(24,-10,2,0,Math.PI*2);ctx.fill();
+      ctx.beginPath(); ctx.arc(0,12,26,.15*Math.PI,.85*Math.PI); ctx.stroke();
+      ctx.fillStyle='#ef6d7d';ctx.beginPath();ctx.ellipse(-48,8,13,7,0,0,Math.PI*2);ctx.ellipse(48,8,13,7,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#b02038';ctx.fillRect(-78,-15,15,80);ctx.fillRect(63,-15,15,80);
+      ctx.restore();
+    }
+
+    function plum(x,y,s=1) {
+      ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+      ctx.fillStyle='#8c59a7';
+      ctx.beginPath();ctx.ellipse(0,12,74,85,-.05,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#4f9a53';
+      ctx.beginPath();ctx.ellipse(-15,-72,30,12,-.5,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#382b42';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(-28,-5,5,0,Math.PI*2);ctx.arc(28,-5,5,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-18,25);ctx.quadraticCurveTo(0,38,18,25);ctx.stroke();
+      ctx.fillStyle='#d5a4e6';ctx.beginPath();ctx.ellipse(-48,22,12,7,0,0,Math.PI*2);ctx.ellipse(48,22,12,7,0,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
+
+    function cherry(x,y,s=1) {
+      ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+      ctx.strokeStyle='#5d8d45';ctx.lineWidth=12;
+      ctx.beginPath();ctx.moveTo(-20,-8);ctx.quadraticCurveTo(-28,-90,35,-120);ctx.stroke();
+      ctx.fillStyle='#ef3e45';
+      ctx.beginPath();ctx.arc(-20,25,58,0,Math.PI*2);ctx.arc(42,14,58,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#ffd8b7';
+      ctx.beginPath();ctx.arc(-35,10,10,0,Math.PI*2);ctx.arc(27,0,10,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#332b3b';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(-31,28,5,0,Math.PI*2);ctx.arc(31,17,5,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
+
+    function title(text, sub='') {
+      ctx.fillStyle='rgba(11,18,49,.82)';
+      roundRect(44,42,1192,84,28);ctx.fill();
+      ctx.fillStyle='#fff';
+      ctx.textAlign='left';
+      ctx.font='800 38px Georgia';
+      ctx.fillText(text,74,92);
+      if(sub){ctx.textAlign='right';ctx.font='700 22px Georgia';ctx.fillStyle='#ffd95c';ctx.fillText(sub,1204,92);}
+    }
+
+    function scene1(t) {
+      drawSky(); drawVillage();
+      title('Frutópolis', 'ESCENA 1');
+      strawberry(430,510,.82); plum(620,510,.82);
+      bubble('¡Eres mi mejor amiga! Nunca dejaré que nada nos separe.', 690,210,430);
+      bubble('Yo tampoco. Siempre estaremos juntas.', 480,335,410,'#fff7d9');
+      ctx.fillStyle='#24305d';ctx.textAlign='center';ctx.font='700 24px Georgia';
+      ctx.fillText('Una amistad que hacía brillar todo el pueblo',640,676);
+    }
+
+    function scene2(t) {
+      drawSky('#8fa7dc','#edf0ff'); drawVillage();
+      title('El gran festival', 'ESCENA 2');
+      strawberry(430,500,.78);
+      plum(850,500,.78);
+      cherry(640,520,.58);
+      bubble('¡Fresita fue elegida para representar al pueblo!', 150,190,430);
+      bubble('¿Por qué siempre tiene que ser ella?', 770,300,380,'#e9d2f3');
+      bubble('¡Quiero que estés conmigo ese día!  ¡Me alegra muchísimos!', 250,360,520,'#fff7d9');
+      ctx.fillStyle='rgba(255,255,255,.82)';
+      roundRect(470,100,340,65,20);ctx.fill();
+      ctx.fillStyle='#4f3d68';ctx.textAlign='center';ctx.font='800 27px Georgia';
+      ctx.fillText('FESTIVAL DE FRUTA',640,142);
+    }
+
+    function scene3(t) {
+      drawSky('#f0b078','#fff3d6');
+      ctx.fillStyle='#477d58';ctx.fillRect(0,500,W,220);
+      title('Antes del festival', 'ESCENA 3');
+      strawberry(390,500,.72);
+      plum(890,500,.72);
+      bubble('Tengo miedo de decepcionar a todos.', 510,190,480,'#fff5ec');
+      bubble('La corona no te hace especial… tu corazón sí.', 80,330,480,'#dff1d9');
+      ctx.fillStyle='rgba(255,255,255,.85)';
+      roundRect(1020,400,120,120,60);ctx.fill();
+      ctx.fillStyle='#ffd15d';ctx.beginPath();ctx.arc(1080,460,38,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#d89c28';ctx.fillRect(1062,490,36,38);
+      ctx.fillStyle='#4d4361';ctx.textAlign='center';ctx.font='700 21px Georgia';
+      ctx.fillText('TÚ PUEDES',1080,558);
+    }
+
+    function scene4(t) {
+      drawSky('#5a9bda','#b8edcb');
+      ctx.fillStyle='#69a75c';ctx.fillRect(0,520,W,200);
+      title('La verdadera reina', 'ESCENA 4');
+      strawberry(400,520,.78);
+      plum(740,520,.78);
+      cherry(910,530,.66);
+      bubble('Danzamos juntas, porque una amistad verdadera nunca compite.', 70,175,1140,'#fff8da','center');
+      bubble('¡Frutas unidas, pueblo feliz!', 380,330,520,'#ffd9df','center');
+      ctx.fillStyle='#26315b';ctx.textAlign='center';ctx.font='800 34px Georgia';
+      ctx.fillText('FIN',640,680);
+    }
+
+    function draw(time=0) {
+      ctx.clearRect(0,0,W,H);
+      const scene = time < 6 ? 0 : time < 12 ? 1 : time < 18 ? 2 : 3;
+      const local = time - [0,6,12,18][scene];
+      [scene1,scene2,scene3,scene4][scene](local);
+    }
+
+    draw(0);
+
+    window.renderVideo = async function() {
+      const stream = canvas.captureStream(30);
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const dest = audioCtx.createMediaStreamDestination();
+      const gain = audioCtx.createGain(); gain.gain.value=.08; gain.connect(dest);
+      function tone(freq, start, duration) {
+        const osc=audioCtx.createOscillator(), g=audioCtx.createGain();
+        osc.type='sine'; osc.frequency.value=freq;
+        g.gain.setValueAtTime(.0001,audioCtx.currentTime+start);
+        g.gain.exponentialRampToValueAtTime(.35,audioCtx.currentTime+start+.05);
+        g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+start+duration);
+        osc.connect(g);g.connect(dest);osc.start(audioCtx.currentTime+start);osc.stop(audioCtx.currentTime+start+duration+.1);
+      }
+      for(let s=0;s<24;s+=.5){
+        const notes=[261.63,329.63,392,523.25,392,329.63,293.66,392];
+        tone(notes[Math.floor(s/1.5)%notes.length],s,.42);
+      }
+      stream.addTrack(dest.stream.getAudioTracks()[0]);
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+      const recorder = new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});
+      const chunks=[];
+      recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      recorder.onstop=()=>{
+        const blob=new Blob(chunks,{type:'video/webm'});
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(blob);a.download='frutinovela.webm';a.click();
+      };
+      await audioCtx.resume();recorder.start(100);
+      const started=performance.now();
+      await new Promise(resolve=>{
+        function frame(now){
+          const elapsed=(now-started)/1000;
+          draw(Math.min(elapsed,24));
+          if(elapsed<24)requestAnimationFrame(frame);else resolve();
+        } requestAnimationFrame(frame);
+      });
+      await new Promise(r=>setTimeout(r,500));
+      recorder.stop();
+    };
+  </script>
+</body>
+</html>
